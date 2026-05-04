@@ -1,0 +1,9 @@
+[Plugin]
+Loader=python3
+Module=local_logger
+IAge=3
+Name=Local Music Logger
+Description=Logs every played song to a local CSV file
+Authors=gemini
+Copyright=Copyright © 2026
+Website=https://github.com/alirho/rhythmbox-local-logger
