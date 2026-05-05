@@ -1,0 +1,4 @@
+{
+    "log_file_path": "~/music_history.csv",
+    "playback_threshold_percent": 50
+}

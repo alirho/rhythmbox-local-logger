@@ -1,4 +1,5 @@
 import os
+import json
 from gi.repository import GObject, RB, Peas
 from datetime import datetime
 
@@ -9,37 +10,60 @@ class LocalLoggerPlugin(GObject.Object, Peas.Activatable):
         shell = self.object
         self.player = shell.props.shell_player
         
-        # استفاده از سیگنال تغییر وضعیت پخش (برای تشخیص شروع، توقف و تغییر زمان)
+        # بارگذاری تنظیمات
+        self.load_config()
+        
         self.handler_id = self.player.connect("playing-song-changed", self.on_playing_song_changed)
         self.elapsed_id = self.player.connect("elapsed-changed", self.on_elapsed_changed)
         
-        self.log_file = os.path.expanduser("~/music_history.csv")
         self.current_entry = None
         self.has_logged_current = False
+
+    def load_config(self):
+        # پیدا کردن مسیر پوشه افزونه برای خواندن فایل JSON
+        plugin_dir = os.path.dirname(os.path.realpath(__file__))
+        config_path = os.path.join(plugin_dir, "config.json")
+        
+        # مقادیر پیش‌فرض
+        self.config = {
+            "log_file_path": "~/music_history.csv",
+            "playback_threshold_percent": 50
+        }
+
+        if os.path.exists(config_path):
+            try:
+                with open(config_path, "r") as f:
+                    user_config = json.load(f)
+                    self.config.update(user_config)
+            except Exception as e:
+                print(f"Local Logger: Error loading config, using defaults. {e}")
+
+        # آماده‌سازی مسیر فایل لاگ
+        self.log_file = os.path.expanduser(self.config["log_file_path"])
 
     def do_deactivate(self):
         self.player.disconnect(self.handler_id)
         self.player.disconnect(self.elapsed_id)
 
     def on_playing_song_changed(self, player, entry):
-        # وقتی آهنگ تغییر می‌کند، وضعیت لاگ را ریست می‌کنیم
         self.current_entry = entry
         self.has_logged_current = False
 
     def on_elapsed_changed(self, player, elapsed):
-        # اگر آهنگ تمام شده یا لاگ شده، کاری انجام نده
         if not self.current_entry or self.has_logged_current:
             return
 
-        # گرفتن طول کل آهنگ (به ثانیه)
         duration = self.current_entry.get_ulong(RB.RhythmDBPropType.DURATION)
         
-        # اگر بیش از ۵۰ درصد آهنگ پخش شده باشد
-        if duration > 0 and elapsed >= (duration / 2):
+        # استفاده از درصد تنظیم شده در فایل JSON
+        threshold = (self.config["playback_threshold_percent"] / 100)
+        
+        if duration > 0 and elapsed >= (duration * threshold):
             self.log_song(self.current_entry)
             self.has_logged_current = True
 
     def log_song(self, entry):
+        # (بقیه کد متد log_song مثل قبل باقی می‌ماند)
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         artist = entry.get_string(RB.RhythmDBPropType.ARTIST)
         title = entry.get_string(RB.RhythmDBPropType.TITLE)
@@ -48,12 +72,12 @@ class LocalLoggerPlugin(GObject.Object, Peas.Activatable):
         track = entry.get_ulong(RB.RhythmDBPropType.TRACK_NUMBER)
         rating = entry.get_double(RB.RhythmDBPropType.RATING)
 
-        year_str = str(year) if year > 0 else ""
-        track_str = str(track) if track > 0 else ""
-        rating_str = str(int(rating))
+        if not os.path.exists(self.log_file):
+            with open(self.log_file, "w", encoding="utf-8") as f:
+                f.write("Timestamp,Artist,Title,Album,Year,Track,Rating\n")
 
         try:
             with open(self.log_file, "a", encoding="utf-8") as f:
-                f.write(f'"{now}","{artist}","{title}","{album}","{year_str}","{track_str}","{rating_str}"\n')
+                f.write(f'"{now}","{artist}","{title}","{album}","{year}","{track}","{int(rating)}"\n')
         except Exception as e:
             print(f"Local Logger Error: {e}")
