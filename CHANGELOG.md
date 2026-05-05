@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-05-05
+
+### Added
+- **Smart Logging Logic**: Songs are now logged only after a certain percentage of the track has been played (default 50%). This prevents "skipped" tracks from cluttering the history.
+- **JSON Configuration System**: Added a `config.json` file to allow users to customize the plugin without touching the Python code.
+- **Customizable Log Path**: Users can now define their preferred location for the CSV file.
+- **Customizable Playback Threshold**: The percentage required for logging is now adjustable (0-100%).
+- **New Signal Listener**: Integrated the `elapsed-changed` signal to monitor real-time playback progress.
+
+### Changed
+- Refactored the internal logging mechanism to separate metadata extraction from file I/O.
+- Improved error handling for cases where the configuration file might be missing or malformed.
+
+### Fixed
+- Fixed the issue where skipping tracks would still trigger a log entry.
+- Corrected potential encoding issues when writing to the CSV file on some Linux distributions.
+
 ## [1.0.0] - 2026-05-04
 
 ### Added
