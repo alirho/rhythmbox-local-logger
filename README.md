@@ -53,6 +53,7 @@ The data is saved with the following structure:
 - **Language:** Python 3
 - **Signals:** Hooks into `playing-song-changed` and `elapsed-changed`.
 - **Architecture:** Local-first JSON configuration system.
+- **Seek Behavior:** Once a track reaches the threshold and is logged, seeking backwards (e.g., rewinding to the beginning) will not re-trigger logging for that track. A new log entry is only created when a new track starts playing.
 
 ## Development Note
 The logic, architecture, and code for this plugin were developed with the assistance of **Gemini (Google's AI)** to ensure data privacy and local-first processing.

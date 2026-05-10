@@ -8,5 +8,20 @@ __pycache__/
 # OS
 .DS_Store
 
+# Python build and packaging
+*.egg-info/
+build/
+dist/
+
+# Python virtual environments
+venv/
+env/
+
+# Python tests
+.pytest_cache/
+
+# Log files
+*.log
+
 # CSV log files (user data)
 *.csv
