@@ -51,7 +51,7 @@ class LocalLoggerPlugin(GObject.Object, Peas.Activatable):
         # بررسی: log_file_path نباید یک دایرکتوری باشد
         if os.path.isdir(self.log_file):
             print(f"Local Logger: '{self.log_file}' is a directory, using default log file.")
-            self.log_file = os.path.expanduser(self.config["log_file_path"])
+            self.log_file = os.path.expanduser("~/music_history.csv")
 
         # ساخت دایرکتوری فایل لاگ اگر وجود ندارد
         log_dir = os.path.dirname(self.log_file)
@@ -59,10 +59,11 @@ class LocalLoggerPlugin(GObject.Object, Peas.Activatable):
             os.makedirs(log_dir, exist_ok=True)
 
     def do_deactivate(self):
-        if hasattr(self, "handler_id"):
-            self.player.disconnect(self.handler_id)
-        if hasattr(self, "elapsed_id"):
-            self.player.disconnect(self.elapsed_id)
+        if hasattr(self, "player"):
+            if hasattr(self, "handler_id"):
+                self.player.disconnect(self.handler_id)
+            if hasattr(self, "elapsed_id"):
+                self.player.disconnect(self.elapsed_id)
 
     def on_playing_song_changed(self, player, entry):
         self.current_entry = entry
@@ -98,6 +99,6 @@ class LocalLoggerPlugin(GObject.Object, Peas.Activatable):
                 writer = csv.writer(f, quoting=csv.QUOTE_ALL)
                 if not file_exists:
                     writer.writerow(header)
-                writer.writerow([now, artist, title, album, year, track, int(rating)])
+                writer.writerow([now, artist, title, album, year, track, round(rating)])
         except Exception as e:
             print(f"Local Logger Error: {e}")
