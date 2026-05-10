@@ -1,3 +1,12 @@
 __pycache__/
 *.py[cod]
 *$py.class
+
+# RhythmDB plugins
+*.so
+
+# OS
+.DS_Store
+
+# CSV log files (user data)
+*.csv

@@ -1,4 +1,5 @@
 import os
+import csv
 import json
 from gi.repository import GObject, RB, Peas
 from datetime import datetime
@@ -38,12 +39,20 @@ class LocalLoggerPlugin(GObject.Object, Peas.Activatable):
             except Exception as e:
                 print(f"Local Logger: Error loading config, using defaults. {e}")
 
+        # اعتبارسنجی مقادیر تنظیمات
+        threshold = self.config.get("playback_threshold_percent", 50)
+        if not isinstance(threshold, (int, float)) or threshold < 0 or threshold > 100:
+            print(f"Local Logger: Invalid threshold value ({threshold}), using default (50).")
+            self.config["playback_threshold_percent"] = 50
+
         # آماده‌سازی مسیر فایل لاگ
         self.log_file = os.path.expanduser(self.config["log_file_path"])
 
     def do_deactivate(self):
-        self.player.disconnect(self.handler_id)
-        self.player.disconnect(self.elapsed_id)
+        if hasattr(self, "handler_id"):
+            self.player.disconnect(self.handler_id)
+        if hasattr(self, "elapsed_id"):
+            self.player.disconnect(self.elapsed_id)
 
     def on_playing_song_changed(self, player, entry):
         self.current_entry = entry
@@ -63,21 +72,22 @@ class LocalLoggerPlugin(GObject.Object, Peas.Activatable):
             self.has_logged_current = True
 
     def log_song(self, entry):
-        # (بقیه کد متد log_song مثل قبل باقی می‌ماند)
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        artist = entry.get_string(RB.RhythmDBPropType.ARTIST)
-        title = entry.get_string(RB.RhythmDBPropType.TITLE)
-        album = entry.get_string(RB.RhythmDBPropType.ALBUM)
-        year = entry.get_ulong(RB.RhythmDBPropType.YEAR)
-        track = entry.get_ulong(RB.RhythmDBPropType.TRACK_NUMBER)
-        rating = entry.get_double(RB.RhythmDBPropType.RATING)
+        artist = entry.get_string(RB.RhythmDBPropType.ARTIST) or ""
+        title = entry.get_string(RB.RhythmDBPropType.TITLE) or ""
+        album = entry.get_string(RB.RhythmDBPropType.ALBUM) or ""
+        year = entry.get_ulong(RB.RhythmDBPropType.YEAR) or 0
+        track = entry.get_ulong(RB.RhythmDBPropType.TRACK_NUMBER) or 0
+        rating = entry.get_double(RB.RhythmDBPropType.RATING) or 0.0
 
-        if not os.path.exists(self.log_file):
-            with open(self.log_file, "w", encoding="utf-8") as f:
-                f.write("Timestamp,Artist,Title,Album,Year,Track,Rating\n")
+        header = ["Timestamp", "Artist", "Title", "Album", "Year", "Track", "Rating"]
 
         try:
-            with open(self.log_file, "a", encoding="utf-8") as f:
-                f.write(f'"{now}","{artist}","{title}","{album}","{year}","{track}","{int(rating)}"\n')
+            file_exists = os.path.exists(self.log_file)
+            with open(self.log_file, "a", encoding="utf-8", newline="") as f:
+                writer = csv.writer(f, quoting=csv.QUOTE_ALL)
+                if not file_exists:
+                    writer.writerow(header)
+                writer.writerow([now, artist, title, album, year, track, int(rating)])
         except Exception as e:
             print(f"Local Logger Error: {e}")

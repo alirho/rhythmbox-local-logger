@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.x-blue?style=flat-square&logo=python)
 ![Rhythmbox](https://img.shields.io/badge/Rhythmbox-v3.0+-green?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
-![AI](https://img.shields.io/badge/Built%20with-AI-blueviolet)
+![AI](https://img.shields.io/badge/Built%20with-AI-blueviolet?style=flat-square)
 
 A lightweight, privacy-focused Rhythmbox plugin that logs your listening history to a local CSV file. 
 
