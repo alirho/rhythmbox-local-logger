@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-05-10
+
+### Changed
+- Rating values are now rounded to the nearest integer before saving, preserving float precision instead of truncating via `int()` cast.
+
+### Added
+- **CSV Validation**: Threshold range checking ensures playback percentage values stay within 0-100%.
+- **Automatic Directory Creation**: Log file parent directories are created automatically if they do not exist.
+
+### Changed
+- Corrected author name in the `.plugin` file metadata.
+
+### Fixed
+- Use a fixed default fallback path (`~/music_history.csv`) when the configured log file path points to a directory, preventing crashes on write.
+- Guard `do_deactivate()` with `hasattr(self, "player")` to prevent crash when initial activation was incomplete.
+
 ## [1.1.0] - 2026-05-05
 
 ### Added
